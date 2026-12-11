@@ -174,6 +174,7 @@ dialog .x{position:absolute;top:-54px;right:0;width:44px;height:44px;border-radi
 .result pre{white-space:pre-wrap;font:inherit;font-size:15px;margin:12px 0;background:#fff;border-radius:12px;padding:16px;border:1px solid #dde8e1}
 .result .row{display:flex;gap:10px;flex-wrap:wrap}
 .result .row .btn{flex:1}
+.result .row [hidden]{display:none}
 .note{font-size:13px;color:#55665d;margin-top:10px}
 /* faq */
 .faqg{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,64px)}
@@ -441,7 +442,11 @@ f.addEventListener('submit',e=>{e.preventDefault();
  err.textContent='';
  const body=`[산해종합환경 견적문의]\n성함: ${v('fName')}\n연락처: ${v('fPhone')}\n청소 종류: ${types.join(', ')}\n건물 형태: ${v('fBuild')}\n지역: ${v('fArea')||'-'}\n면적: ${v('fSize')?v('fSize')+'평':'-'}\n희망 일정: ${v('fDate')||'협의'}\n요청사항: ${v('fMemo')||'-'}`;
  txt.textContent=body;res.hidden=false;
- document.getElementById('fSms').href='sms:01083190935?&body='+encodeURIComponent(body);
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),mob=ios||/Android|Mobile/.test(ua);
+ const sms=document.getElementById('fSms'),hint=document.getElementById('fCopied');
+ sms.href='sms:01083190935'+(ios?'&':'?')+'body='+encodeURIComponent(body);
+ sms.hidden=!mob;
+ hint.textContent=mob?'‘문자로 보내기’를 누르면 문자 앱이 열리고 내용이 자동으로 채워집니다.':'PC에서는 문자 앱을 열 수 없어요. ‘내용 복사’ 후 휴대폰 문자나 카카오톡으로 010-8319-0935에 보내주세요.';
  try{localStorage.setItem('sh-est',JSON.stringify({n:v('fName'),p:v('fPhone')}))}catch(_){}
  res.scrollIntoView({block:'nearest'})});
 document.getElementById('fCopy').addEventListener('click',async()=>{const m=document.getElementById('fCopied');try{await navigator.clipboard.writeText(txt.textContent);m.textContent='복사했습니다. 문자나 카카오톡에 붙여넣어 보내주세요.'}catch(_){m.textContent='복사가 막혀 있습니다. 위 내용을 길게 눌러 직접 복사해 주세요.'}});
